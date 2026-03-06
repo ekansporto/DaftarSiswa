@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Murid CRUD</title>
+    
+        <link rel="stylesheet" href="crud.css">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Quicksand:wght@300..700&display=swap" rel="stylesheet">
+
+</head>
+<body>
+
+<h1>Welcome To Web Check Data Students</h1>
+
+<div class="container">
+    <input Nama type="text" id="nama" placeholder="Nama">
+    <input type="text" id="kelas" placeholder="Kelas">
+    <input type="number" id="nilai" placeholder="Nilai">
+
+    <button class="add-btn" onclick="tambah()">Tambah</button>
+
+    <h2>Daftar Siswa</h2>
+
+    <div id="output"></div>
+</div>
+
+<script>
+
+let dataMurid = [];
+let editIndex = -1;
+
+function tambah() {
+    let nama = document.getElementById("nama").value;
+    let kelas = document.getElementById("kelas").value;
+    let nilai = parseFloat(document.getElementById("nilai").value);
+
+    if (nama === "" || kelas === "" || isNaN(nilai)) {
+        alert("Semua input harus diisi!");
+        return;
+    }
+
+    let murid = {
+        nama: nama,
+        kelas: kelas,
+        nilai: nilai,
+
+        getStatus() {
+            return this.nilai >= 75 ? "Lulus" : "Tidak Lulus";
+        },
+
+        getGrade() {
+            if (this.nilai >= 90) return "A";
+            else if (this.nilai >= 80) return "B";
+            else if (this.nilai >= 70) return "C";
+            else if (this.nilai >= 60) return "D";
+            else return "E";
+        }
+    };
+
+    if (editIndex === -1) {
+        dataMurid.push(murid);
+    } else {
+        dataMurid[editIndex] = murid;
+        editIndex = -1;
+    }
+
+    reset();
+    tampilData();
+}
+
+function tampilData() {
+    let output = document.getElementById("output");
+    output.innerHTML = "";
+
+    dataMurid.forEach((murid, index) => {
+        output.innerHTML += `
+            <div class="card">
+                Nama: ${murid.nama} <br>
+                Kelas: ${murid.kelas} <br>
+                Nilai: ${murid.nilai} <br>
+                Status: ${murid.getStatus()} <br>
+                Grade: ${murid.getGrade()} <br><br>
+
+                <button class="edit-btn" onclick="editData(${index})">Edit</button>
+                <button class="delete-btn" onclick="hapusData(${index})">Hapus</button>
+            </div>
+        `;
+    });
+}
+
+function editData(index) {
+    let murid = dataMurid[index];
+
+    document.getElementById("nama").value = murid.nama;
+    document.getElementById("kelas").value = murid.kelas;
+    document.getElementById("nilai").value = murid.nilai;
+
+    editIndex = index;
+}
+
+function hapusData(index) {
+    dataMurid.splice(index, 1);
+    tampilData();
+}
+
+function reset() {
+    document.getElementById("nama").value = "";
+    document.getElementById("kelas").value = "";
+    document.getElementById("nilai").value = "";
+}
+
+</script>
+
+</body>
+</html>
